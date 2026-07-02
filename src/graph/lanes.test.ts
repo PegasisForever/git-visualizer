@@ -1,0 +1,35 @@
+import { describe, it, expect } from "vitest";
+import { assignLanes } from "./lanes";
+import { orderCommits } from "./order";
+import type { GraphCommit } from "./types";
+
+function c(oid: string, parents: string[], date: string): GraphCommit {
+  return { oid, parents, committedDate: date, messageHeadline: oid,
+    author: { name: "x", login: null, avatarUrl: null } };
+}
+
+/**
+ * Trunk d0<-d1<-d2 ; a feature f branches off d2 and merges into d1.
+ *   d0 (merge of d1's... ) — keep it simple:
+ *   d2 (oldest) <- d1 <- d0 (newest) on the trunk
+ *   f1 branches from d2, merges into d0
+ */
+describe("assignLanes", () => {
+  it("keeps the trunk on lane 0 and reuses freed lanes with new colors", () => {
+    const commits = [
+      c("d0", ["d1", "fa"], "2026-06-10T00:00:00Z"), // merge commit (2 parents)
+      c("fa", ["d2"], "2026-06-09T00:00:00Z"),       // feature A tip, branched from d2
+      c("d1", ["d2"], "2026-06-08T00:00:00Z"),
+      c("d2", ["base"], "2026-06-07T00:00:00Z"),      // base is out of window
+    ];
+    const { nodes } = assignLanes(orderCommits(commits));
+    const byOid = new Map(nodes.map((n) => [n.oid, n]));
+    expect(byOid.get("d0")!.lane).toBe(0);
+    expect(byOid.get("d1")!.lane).toBe(0);
+    expect(byOid.get("d2")!.lane).toBe(0);
+    expect(byOid.get("fa")!.lane).toBe(1); // feature took a second lane
+    expect(byOid.get("d0")!.isMerge).toBe(true);
+    // feature color differs from trunk color
+    expect(byOid.get("fa")!.color).not.toBe(byOid.get("d0")!.color);
+  });
+});
