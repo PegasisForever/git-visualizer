@@ -1,51 +1,144 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./App.css";
+import {
+  discoverTokens,
+  fetchCommitGraph,
+  fetchLinearTickets,
+  loadSettings,
+  saveSettings,
+  type CommitGraph,
+  type DiscoveredTokens,
+  type LinearTicket,
+  type Settings,
+} from "./api";
+import { computeLayout } from "./graph/layout";
+import { buildTipIndex, ticketKeysFromBranches } from "./graph/model";
+import { CommitList } from "./components/CommitList";
+import { Toolbar } from "./components/Toolbar";
+import { SettingsScreen } from "./components/Settings";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+type Status =
+  | { kind: "init" }
+  | { kind: "settings" }
+  | { kind: "loading" }
+  | { kind: "ready" }
+  | { kind: "error"; message: string };
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
-
-  return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
-  );
+function isoSince(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
 }
 
-export default App;
+export default function App() {
+  const [status, setStatus] = useState<Status>({ kind: "init" });
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [discovered, setDiscovered] = useState<DiscoveredTokens>({ githubToken: null, linearToken: null });
+  const [graph, setGraph] = useState<CommitGraph | null>(null);
+  const [tickets, setTickets] = useState<LinearTicket[]>([]);
+  const [selectedAuthor, setSelectedAuthor] = useState<string | null>(null);
+
+  const load = useCallback(async (s: Settings) => {
+    setStatus({ kind: "loading" });
+    try {
+      const g = await fetchCommitGraph(s.repo, isoSince(s.sinceDays), s.githubToken);
+      const keys = ticketKeysFromBranches(g.branches);
+      let t: LinearTicket[] = [];
+      try {
+        t = await fetchLinearTickets(keys, s.linearToken);
+      } catch {
+        t = []; // Linear failure is non-fatal: show ticket keys without titles
+      }
+      setGraph(g);
+      setTickets(t);
+      setStatus({ kind: "ready" });
+    } catch (e) {
+      setStatus({ kind: "error", message: String(e) });
+    }
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const [s, d] = await Promise.all([loadSettings(), discoverTokens()]);
+      setDiscovered(d);
+      if (s && s.repo && s.githubToken) {
+        setSettings(s);
+        void load(s);
+      } else {
+        setSettings(s);
+        setStatus({ kind: "settings" });
+      }
+    })();
+  }, [load]);
+
+  const onSave = useCallback(
+    async (s: Settings) => {
+      await saveSettings(s);
+      setSettings(s);
+      void load(s);
+    },
+    [load],
+  );
+
+  const authors = useMemo(() => {
+    if (!graph) return [];
+    const seen = new Map<string, { name: string; login: string | null; avatarUrl: string | null }>();
+    for (const c of graph.commits) if (!seen.has(c.author.name)) seen.set(c.author.name, c.author);
+    return [...seen.values()];
+  }, [graph]);
+
+  const view = useMemo(() => {
+    if (!graph) return null;
+    const commits = selectedAuthor
+      ? graph.commits.filter((c) => c.author.name === selectedAuthor)
+      : graph.commits;
+    const layout = computeLayout(commits);
+    const tips = buildTipIndex(graph.branches, graph.pullRequests, tickets);
+    return { layout, tips };
+  }, [graph, tickets, selectedAuthor]);
+
+  if (status.kind === "init" || status.kind === "loading") {
+    return <div className="app-msg">Loading…</div>;
+  }
+  if (status.kind === "settings" || !settings) {
+    return (
+      <SettingsScreen
+        initial={settings}
+        discovered={discovered}
+        onSave={onSave}
+      />
+    );
+  }
+  if (status.kind === "error") {
+    return (
+      <div className="app-msg">
+        <p>Failed to load: {status.message}</p>
+        <button onClick={() => setStatus({ kind: "settings" })}>Open settings</button>
+        <button onClick={() => settings && load(settings)}>Retry</button>
+      </div>
+    );
+  }
+
+  const repoUrl = `https://github.com/${settings.repo}`;
+  return (
+    <div className="app">
+      <Toolbar
+        repo={settings.repo}
+        authors={authors}
+        selectedAuthor={selectedAuthor}
+        onSelectAuthor={setSelectedAuthor}
+        sinceDays={settings.sinceDays}
+        onChangeSince={(days) => {
+          const next = { ...settings, sinceDays: days };
+          setSettings(next);
+          void load(next);
+        }}
+        onRefresh={() => settings && load(settings)}
+        onOpenSettings={() => setStatus({ kind: "settings" })}
+      />
+      {view && view.layout.nodes.length > 0 ? (
+        <CommitList layout={view.layout} tips={view.tips} repoUrl={repoUrl} />
+      ) : (
+        <div className="app-msg">No commits in this window.</div>
+      )}
+    </div>
+  );
+}
