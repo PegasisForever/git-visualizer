@@ -26,8 +26,9 @@
     "@tauri-apps/cli": "^2",
     "vitest": "^3.0.0",
     "jsdom": "^25.0.0",
-    "@testing-library/react": "^16.1.0",
+    "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.0",
+    "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.0"
   }
 }
