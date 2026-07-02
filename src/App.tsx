@@ -101,7 +101,8 @@ export default function App() {
     const commits = selectedAuthor
       ? graph.commits.filter((c) => c.author.name === selectedAuthor)
       : graph.commits;
-    const layout = computeLayout(commits);
+    const mainTip = graph.branches.find((b) => b.name === graph.defaultBranch)?.tipOid;
+    const layout = computeLayout(commits, mainTip);
     const tips = buildTipIndex(graph.branches, graph.pullRequests, tickets);
     return { layout, tips };
   }, [graph, tickets, selectedAuthor]);

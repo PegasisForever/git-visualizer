@@ -51,4 +51,28 @@ describe("assignLanes", () => {
     expect(byOid.get("B0")!.color).not.toBe(byOid.get("A0")!.color); // distinct color
     expect(laneCount).toBe(2);
   });
+
+  it("reserves lane 0 for the default branch even when a feature tip is newer", () => {
+    const commits = [
+      c("ft1", ["dv2"], "2026-06-10T00:00:00Z"), // feature tip — NEWEST (would grab lane 0 unseeded)
+      c("dv1", ["dv2"], "2026-06-08T00:00:00Z"), // develop tip
+      c("dv2", ["gone"], "2026-06-06T00:00:00Z"), // shared base (out-of-window parent)
+    ];
+    const ordered = orderCommits(commits);
+    const { nodes } = assignLanes(ordered, "dv1"); // dv1 = default-branch (develop) tip
+    const byOid = new Map(nodes.map((n) => [n.oid, n]));
+    expect(byOid.get("dv1")!.lane).toBe(0);
+    expect(byOid.get("dv2")!.lane).toBe(0);
+    expect(byOid.get("ft1")!.lane).toBe(1); // feature pushed to lane 1
+  });
+
+  it("falls back to newest-tip-on-lane-0 when no default branch tip is given", () => {
+    const commits = [
+      c("ft1", ["dv2"], "2026-06-10T00:00:00Z"),
+      c("dv1", ["dv2"], "2026-06-08T00:00:00Z"),
+      c("dv2", ["gone"], "2026-06-06T00:00:00Z"),
+    ];
+    const { nodes } = assignLanes(orderCommits(commits));
+    expect(nodes.find((n) => n.oid === "ft1")!.lane).toBe(0);
+  });
 });

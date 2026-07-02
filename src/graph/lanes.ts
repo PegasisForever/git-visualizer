@@ -3,11 +3,21 @@ import type { CommitNode, GraphCommit } from "./types";
 
 interface Slot { oid: string | null; color: string }
 
-export function assignLanes(ordered: GraphCommit[]): { nodes: CommitNode[]; laneCount: number } {
+export function assignLanes(
+  ordered: GraphCommit[],
+  mainTipOid?: string,
+): { nodes: CommitNode[]; laneCount: number } {
   const known = new Set(ordered.map((c) => c.oid));
   const lanes: Slot[] = [];
   let nextColor = 0;
-  let maxLanes = 0;
+
+  // Reserve lane 0 for the repo's default branch (its tip), so it's always the leftmost rail —
+  // even if a feature branch has a newer tip.
+  if (mainTipOid && known.has(mainTipOid)) {
+    lanes.push({ oid: mainTipOid, color: LANE_PALETTE[0] });
+    nextColor = 1;
+  }
+  let maxLanes = lanes.length;
 
   const allocate = (oid: string): number => {
     let idx = lanes.findIndex((s) => s.oid === null);

@@ -26,6 +26,7 @@ describe("App", () => {
       ],
       branches: [{ name: "feature/we-1-x", tipOid: "a" }],
       pullRequests: [],
+      defaultBranch: "develop",
     });
     api.fetchLinearTickets.mockResolvedValue([]);
 
@@ -61,6 +62,7 @@ describe("App", () => {
       ],
       branches: [{ name: "feature/we-1-x", tipOid: "a" }],
       pullRequests: [],
+      defaultBranch: "develop",
     });
     api.fetchLinearTickets.mockRejectedValue(new Error("linear down"));
 

@@ -41,6 +41,7 @@ pub struct CommitGraph {
     pub commits: Vec<Commit>,
     pub branches: Vec<Branch>,
     pub pull_requests: Vec<PullRequest>,
+    pub default_branch: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

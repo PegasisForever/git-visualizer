@@ -28,6 +28,7 @@ query($owner:String!, $name:String!, $since:GitTimestamp!) {
       pageInfo { hasNextPage endCursor }
       nodes { number url state headRefName mergeCommit { oid } }
     }
+    defaultBranchRef { name }
   }
 }
 "#;
@@ -40,7 +41,13 @@ struct GqlError { message: String }
 #[derive(Deserialize)]
 struct RespData { repository: Option<Repo> }
 #[derive(Deserialize)]
-struct Repo { refs: Refs, #[serde(rename = "pullRequests")] pull_requests: Prs }
+struct Repo {
+    refs: Refs,
+    #[serde(rename = "pullRequests")] pull_requests: Prs,
+    #[serde(rename = "defaultBranchRef")] default_branch_ref: Option<RawRef>,
+}
+#[derive(Deserialize)]
+struct RawRef { name: String }
 #[derive(Deserialize)]
 struct Refs { nodes: Vec<RefNode> }
 #[derive(Deserialize)]
@@ -89,6 +96,8 @@ pub fn parse_graph_response(body: &str) -> Result<CommitGraph, String> {
         .and_then(|d| d.repository)
         .ok_or_else(|| "repository not found — check the owner/name and that your token can access it".to_string())?;
 
+    let default_branch = repo.default_branch_ref.map(|r| r.name).unwrap_or_default();
+
     let mut commits: HashMap<String, Commit> = HashMap::new();
     let mut branches: Vec<Branch> = Vec::new();
 
@@ -127,6 +136,7 @@ pub fn parse_graph_response(body: &str) -> Result<CommitGraph, String> {
         commits: commits.into_values().collect(),
         branches,
         pull_requests,
+        default_branch,
     })
 }
 
@@ -167,6 +177,7 @@ mod tests {
         assert_eq!(graph.branches.len(), 2);
         assert_eq!(graph.pull_requests.len(), 1);
         assert_eq!(graph.pull_requests[0].number, 1240);
+        assert_eq!(graph.default_branch, "develop");
     }
 
     #[test]

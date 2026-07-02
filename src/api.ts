@@ -21,6 +21,7 @@ export interface CommitGraph {
   commits: Commit[];
   branches: Branch[];
   pullRequests: PullRequest[];
+  defaultBranch: string;
 }
 
 export interface LinearTicket {
