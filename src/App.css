@@ -149,3 +149,8 @@ button {
 .chip-ava { padding: 0; border: 2px solid transparent; border-radius: 50%; background: none; cursor: pointer; line-height: 0; }
 .chip-ava.active { border-color: #0969da; }
 .tb-btn { font-size: 12px; padding: 4px 10px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; cursor: pointer; }
+
+.settings { display: flex; flex-direction: column; gap: 12px; max-width: 480px; margin: 40px auto; text-align: left; }
+.settings label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.settings input { padding: 8px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 13px; }
+.settings button { padding: 8px 16px; border-radius: 6px; border: 1px solid #0969da; background: #0969da; color: #fff; cursor: pointer; align-self: flex-start; }
