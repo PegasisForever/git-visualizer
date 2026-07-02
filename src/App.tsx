@@ -13,6 +13,7 @@ import {
 } from "./api";
 import { computeLayout } from "./graph/layout";
 import { buildTipIndex, ticketKeysFromBranches, ticketKeysFromPullRequests } from "./graph/model";
+import { computeCommitTickets } from "./graph/membership";
 import { CommitList } from "./components/CommitList";
 import { Toolbar } from "./components/Toolbar";
 import { SettingsScreen } from "./components/Settings";
@@ -90,6 +91,11 @@ export default function App() {
     return [...seen.values()];
   }, [graph]);
 
+  const commitTicket = useMemo(
+    () => (graph ? computeCommitTickets(graph.commits, graph.branches, graph.pullRequests) : new Map<string, string>()),
+    [graph],
+  );
+
   const view = useMemo(() => {
     if (!graph) return null;
     const commits = selectedAuthor
@@ -140,7 +146,7 @@ export default function App() {
         onOpenSettings={() => setStatus({ kind: "settings" })}
       />
       {view && view.layout.nodes.length > 0 ? (
-        <CommitList layout={view.layout} tips={view.tips} repoUrl={repoUrl} />
+        <CommitList layout={view.layout} tips={view.tips} commitTicket={commitTicket} repoUrl={repoUrl} />
       ) : (
         <div className="app-msg">No commits in this window.</div>
       )}

@@ -11,15 +11,21 @@ function formatTs(iso: string): string {
 export function CommitCell({ commit, repoUrl }: { commit: Commit; repoUrl?: string }) {
   const shortOid = commit.oid.slice(0, 7);
   return (
-    <div
-      className="commit-cell"
-      onClick={() => repoUrl && openExternal(`${repoUrl}/commit/${commit.oid}`)}
-    >
+    <div className="commit-cell">
       <Avatar name={commit.author.name} avatarUrl={commit.author.avatarUrl} />
       <div className="rowtext">
         <div className="msg">{commit.messageHeadline}</div>
         <div className="meta">
-          {commit.author.name} · {formatTs(commit.committedDate)} · <code>{shortOid}</code>
+          {commit.author.name} · {formatTs(commit.committedDate)} ·{" "}
+          <code
+            className="oid-link"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (repoUrl) openExternal(`${repoUrl}/commit/${commit.oid}`);
+            }}
+          >
+            {shortOid}
+          </code>
         </div>
       </div>
     </div>

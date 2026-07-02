@@ -83,7 +83,7 @@ button {
 .col-tags { width: 260px; flex: 0 0 auto; }
 .col-graph { flex: 0 0 auto; }
 .col-info { flex: 1 1 auto; min-width: 0; }
-.commit-list .row { display: flex; align-items: center; box-sizing: border-box; border-bottom: 1px solid #eef1f4; }
+.commit-list .row { display: flex; align-items: center; box-sizing: border-box; cursor: pointer; }
 .col-tags .row { justify-content: flex-end; }
 .tag-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 0 10px; }
 .tagline { display: flex; gap: 6px; align-items: center; }
@@ -121,3 +121,14 @@ button {
 
 .app { display: flex; flex-direction: column; height: 100vh; }
 .app-msg { padding: 40px; text-align: center; color: #656d76; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+
+.commit-list { position: relative; }
+.row-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.bg-row { background: #ffffff; }
+.bg-row.odd { background: #f6f8fa; }
+.bg-row.hl { background: #fff8c5; }
+.bg-row.sel { background: #ddf4ff; }
+.col-tags, .col-graph, .col-info { position: relative; z-index: 1; }
+.row.dim { opacity: 0.4; }
+.oid-link { cursor: pointer; }
+.oid-link:hover { text-decoration: underline; }

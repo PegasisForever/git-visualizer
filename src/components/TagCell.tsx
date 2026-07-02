@@ -15,14 +15,20 @@ export function TagCell({ tip }: { tip?: TipInfo }) {
         <button
           className={"badge b-linear" + (tip.ticket ? "" : " b-unlinked")}
           disabled={!tip.ticket}
-          onClick={() => tip.ticket && openExternal(tip.ticket.url)}
+          onClick={(e) => {
+            e.stopPropagation();
+            tip.ticket && openExternal(tip.ticket.url);
+          }}
         >
           {tip.ticketKey}
         </button>
         {tip.pr ? (
           <button
             className={"badge b-pr-" + tip.pr.state.toLowerCase()}
-            onClick={() => openExternal(tip.pr!.url)}
+            onClick={(e) => {
+              e.stopPropagation();
+              openExternal(tip.pr!.url);
+            }}
           >
             #{tip.pr.number} {prLabel(tip.pr.state)}
           </button>
