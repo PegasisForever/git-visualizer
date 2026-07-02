@@ -114,3 +114,29 @@ button {
     background-color: #0f0f0f69;
   }
 }
+
+.commit-list { display: flex; align-items: flex-start; text-align: left; }
+.col-tags { width: 260px; flex: 0 0 auto; }
+.col-graph { flex: 0 0 auto; }
+.col-info { flex: 1 1 auto; min-width: 0; }
+.commit-list .row { display: flex; align-items: center; box-sizing: border-box; border-bottom: 1px solid #eef1f4; }
+.col-tags .row { justify-content: flex-end; }
+.tag-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 0 10px; }
+.tagline { display: flex; gap: 6px; align-items: center; }
+.badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 20px; border: 1px solid #d0d7de; background: #fff; cursor: pointer; }
+.badge:disabled { cursor: default; }
+.b-linear { color: #3a2c8f; border-color: #c8c0f0; background: #f3f0ff; font-family: ui-monospace, Menlo, monospace; }
+.b-unlinked { color: #656d76; background: #f6f8fa; border-color: #d0d7de; }
+.b-pr-merged { color: #8250df; border-color: #e0d3f5; background: #faf5ff; }
+.b-pr-open { color: #1a7f37; border-color: #c3e6cd; background: #f2fbf5; }
+.b-pr-closed { color: #cf222e; border-color: #f0c8cc; background: #fff5f5; }
+.b-pr-none { color: #656d76; background: #f6f8fa; border-color: #d0d7de; }
+.tkt-title { font-size: 11px; color: #656d76; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commit-cell { display: flex; align-items: center; gap: 10px; padding: 0 14px; width: 100%; cursor: pointer; }
+.rowtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.msg { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-size: 11.5px; color: #656d76; }
+.meta code { font-family: ui-monospace, Menlo, monospace; }
+.ava { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 700; background: #57606a; position: relative; overflow: hidden; flex: 0 0 auto; }
+.ava img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.graph-col { display: block; }
