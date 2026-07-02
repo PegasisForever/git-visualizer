@@ -32,6 +32,8 @@ mod tests {
         write_settings_file(&path, &s).unwrap();
         let loaded = read_settings_file(&path).unwrap();
         assert_eq!(loaded.repo, "wealthstack/stack");
+        assert_eq!(loaded.github_token, "gho_x");
+        assert_eq!(loaded.linear_token, "lin_api_x");
         assert_eq!(loaded.since_days, 30);
         std::fs::remove_dir_all(&dir).ok();
     }
@@ -39,5 +41,15 @@ mod tests {
     #[test]
     fn missing_file_returns_none() {
         assert!(read_settings_file(Path::new("/nonexistent/gv/settings.json")).is_none());
+    }
+
+    #[test]
+    fn unparseable_file_returns_none() {
+        let dir = std::env::temp_dir().join(format!("gv-settings-bad-{}", std::process::id()));
+        let path = dir.join("settings.json");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(&path, "not valid json {{{").unwrap();
+        assert!(read_settings_file(&path).is_none());
+        std::fs::remove_dir_all(&dir).ok();
     }
 }
