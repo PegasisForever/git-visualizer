@@ -1,0 +1,45 @@
+{
+  "data": {
+    "repository": {
+      "refs": {
+        "pageInfo": { "hasNextPage": false, "endCursor": null },
+        "nodes": [
+          {
+            "name": "develop",
+            "target": {
+              "history": {
+                "nodes": [
+                  { "oid": "c-develop", "messageHeadline": "Merge PR #1240", "committedDate": "2026-06-30T16:42:00Z",
+                    "author": { "name": "Priya", "user": { "login": "priya", "avatarUrl": "https://x/p.png" } },
+                    "parents": { "nodes": [ { "oid": "c-base" } ] } }
+                ]
+              }
+            }
+          },
+          {
+            "name": "feature/we-609-skills",
+            "target": {
+              "history": {
+                "nodes": [
+                  { "oid": "c-609", "messageHeadline": "Add skills", "committedDate": "2026-06-27T10:19:00Z",
+                    "author": { "name": "Pegasis", "user": { "login": "PegasisForever", "avatarUrl": "https://x/pg.png" } },
+                    "parents": { "nodes": [ { "oid": "c-develop" } ] } },
+                  { "oid": "c-develop", "messageHeadline": "Merge PR #1240", "committedDate": "2026-06-30T16:42:00Z",
+                    "author": { "name": "Priya", "user": { "login": "priya", "avatarUrl": "https://x/p.png" } },
+                    "parents": { "nodes": [ { "oid": "c-base" } ] } }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "pullRequests": {
+        "pageInfo": { "hasNextPage": false, "endCursor": null },
+        "nodes": [
+          { "number": 1240, "url": "https://github.com/w/s/pull/1240", "state": "MERGED",
+            "headRefName": "feature/we-598-risk", "mergeCommit": { "oid": "c-develop" } }
+        ]
+      }
+    }
+  }
+}

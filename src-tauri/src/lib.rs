@@ -1,4 +1,5 @@
 pub mod discovery;
+pub mod github;
 pub mod models;
 pub mod settings;
 
