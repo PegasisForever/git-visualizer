@@ -1,6 +1,6 @@
 export const ROW_HEIGHT = 52;
 
-// Lane colors, cycled per branch segment. Index 0 (first allocation) is the trunk.
+// Lane colors, assigned per branch segment in allocation order (the first lane allocated gets index 0).
 export const LANE_PALETTE = [
   "#0969da", // blue
   "#1a7f37", // green

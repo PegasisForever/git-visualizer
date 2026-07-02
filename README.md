@@ -83,6 +83,9 @@ badge is then shown as unlinked.
   row.
 - Settings (including tokens) are stored as plaintext in the app-config directory; OS-keychain
   storage is a future improvement.
+- Filtering by author recomputes the graph over only that author's commits, so edges to
+  filtered-out commits become boundary stubs (the graph looks fragmented while a filter is
+  active).
 
 ## Architecture
 

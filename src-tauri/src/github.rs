@@ -34,9 +34,11 @@ query($owner:String!, $name:String!, $since:GitTimestamp!) {
 
 // --- raw response shapes ---
 #[derive(Deserialize)]
-struct Resp { data: RespData }
+struct Resp { data: Option<RespData>, errors: Option<Vec<GqlError>> }
 #[derive(Deserialize)]
-struct RespData { repository: Repo }
+struct GqlError { message: String }
+#[derive(Deserialize)]
+struct RespData { repository: Option<Repo> }
 #[derive(Deserialize)]
 struct Repo { refs: Refs, #[serde(rename = "pullRequests")] pull_requests: Prs }
 #[derive(Deserialize)]
@@ -74,7 +76,18 @@ struct RawPr {
 
 pub fn parse_graph_response(body: &str) -> Result<CommitGraph, String> {
     let resp: Resp = serde_json::from_str(body).map_err(|e| format!("parse error: {e}"))?;
-    let repo = resp.data.repository;
+
+    if let Some(errors) = &resp.errors {
+        if !errors.is_empty() {
+            let messages: Vec<&str> = errors.iter().map(|e| e.message.as_str()).collect();
+            return Err(messages.join("; "));
+        }
+    }
+
+    let repo = resp
+        .data
+        .and_then(|d| d.repository)
+        .ok_or_else(|| "repository not found — check the owner/name and that your token can access it".to_string())?;
 
     let mut commits: HashMap<String, Commit> = HashMap::new();
     let mut branches: Vec<Branch> = Vec::new();
@@ -154,5 +167,19 @@ mod tests {
         assert_eq!(graph.branches.len(), 2);
         assert_eq!(graph.pull_requests.len(), 1);
         assert_eq!(graph.pull_requests[0].number, 1240);
+    }
+
+    #[test]
+    fn surfaces_graphql_errors() {
+        let body = r#"{"data":{"repository":null},"errors":[{"message":"Could not resolve to a Repository with the name 'x/y'."}]}"#;
+        let err = parse_graph_response(body).unwrap_err();
+        assert!(err.contains("Could not resolve"), "unexpected error: {err}");
+    }
+
+    #[test]
+    fn missing_repository_is_a_clear_error() {
+        let body = r#"{"data":{"repository":null}}"#;
+        let err = parse_graph_response(body).unwrap_err();
+        assert!(err.to_lowercase().contains("repository"), "unexpected error: {err}");
     }
 }

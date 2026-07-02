@@ -32,7 +32,10 @@ export function buildTipIndex(
   pattern?: RegExp,
 ): Map<string, TipInfo> {
   const ticketByKey = new Map(tickets.map((t) => [t.identifier.toUpperCase(), t]));
-  const prByHead = new Map(pullRequests.map((p) => [p.headRefName, p]));
+  // PRs arrive UPDATED_AT desc, so the first occurrence of a given headRefName is the newest;
+  // keep it rather than letting a later (older) duplicate overwrite it.
+  const prByHead = new Map<string, PullRequest>();
+  for (const p of pullRequests) if (!prByHead.has(p.headRefName)) prByHead.set(p.headRefName, p);
 
   const index = new Map<string, TipInfo>();
   for (const b of branches) {

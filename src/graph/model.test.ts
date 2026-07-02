@@ -84,4 +84,25 @@ describe("tip index", () => {
     // it must not be overwritten by the merged-PR pass.
     expect(idx.get(sharedOid)).toEqual({ ticketKey: null, ticket: null, pr: null });
   });
+
+  it("keeps the newest PR when two PRs share the same headRefName", () => {
+    const newerPr: PullRequest = {
+      number: 20,
+      url: "u20",
+      state: "OPEN",
+      headRefName: "feature/we-600-dup",
+      mergeCommitOid: null,
+    };
+    const olderPr: PullRequest = {
+      number: 10,
+      url: "u10",
+      state: "CLOSED",
+      headRefName: "feature/we-600-dup",
+      mergeCommitOid: null,
+    };
+    const branchesWithDup: Branch[] = [{ name: "feature/we-600-dup", tipOid: "c-600" }];
+    // PRs arrive UPDATED_AT desc, so the newest PR (number 20) comes first.
+    const idx = buildTipIndex(branchesWithDup, [newerPr, olderPr], []);
+    expect(idx.get("c-600")?.pr).toEqual(newerPr);
+  });
 });
