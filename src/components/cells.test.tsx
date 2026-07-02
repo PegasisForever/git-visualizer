@@ -22,6 +22,24 @@ describe("TagCell", () => {
     expect(screen.getByText("WE-609")).toBeInTheDocument();
     expect(screen.getByText(/No PR yet/i)).toBeInTheDocument();
   });
+
+  it("shows an OPEN PR badge with the correct label and class", () => {
+    render(<TagCell tip={{
+      ticketKey: "WE-2",
+      ticket: { identifier: "WE-2", title: "T", url: "u", state: "Todo" },
+      pr: { number: 42, url: "p", state: "OPEN", headRefName: "x", mergeCommitOid: null },
+    }} />);
+    const prBadge = screen.getByText(/#42/);
+    expect(prBadge).toHaveTextContent(/Open/);
+    expect(prBadge).toHaveClass("b-pr-open");
+  });
+
+  it("shows a disabled, unlinked Linear badge when there is no resolved ticket", () => {
+    render(<TagCell tip={{ ticketKey: "WE-3", ticket: null, pr: null }} />);
+    const linearBadge = screen.getByRole("button", { name: "WE-3" });
+    expect(linearBadge).toBeDisabled();
+    expect(linearBadge).toHaveClass("b-unlinked");
+  });
 });
 
 describe("CommitCell", () => {
