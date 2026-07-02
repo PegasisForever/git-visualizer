@@ -20,4 +20,20 @@ describe("GraphColumn", () => {
     // at least the a->b edge plus b's boundary stub
     expect(container.querySelectorAll("path").length).toBeGreaterThanOrEqual(2);
   });
+
+  it("renders a hollow circle for a merge commit and a bezier for a cross-lane edge", () => {
+    const layout = computeLayout([
+      c("d0", ["d1", "fa"], "2026-06-10T00:00:00Z"),
+      c("fa", ["d1"], "2026-06-09T00:00:00Z"),
+      c("d1", ["base"], "2026-06-08T00:00:00Z"),
+    ]);
+    const { container } = render(<GraphColumn layout={layout} />);
+    // merge commit → hollow circle (component fills merge nodes white: fill="#ffffff")
+    const circles = [...container.querySelectorAll("circle")];
+    const hollow = circles.filter((el) => el.getAttribute("fill") === "#ffffff");
+    expect(hollow.length).toBeGreaterThanOrEqual(1);
+    // cross-lane edge → cubic bezier path (contains "C")
+    const beziers = [...container.querySelectorAll("path")].filter((el) => (el.getAttribute("d") ?? "").includes("C"));
+    expect(beziers.length).toBeGreaterThanOrEqual(1);
+  });
 });
