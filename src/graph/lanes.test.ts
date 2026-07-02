@@ -32,4 +32,23 @@ describe("assignLanes", () => {
     // feature color differs from trunk color
     expect(byOid.get("fa")!.color).not.toBe(byOid.get("d0")!.color);
   });
+
+  it("reuses a freed lane index with a distinct color", () => {
+    const commits = [
+      c("T0", ["T1"], "2026-06-10T00:00:00Z"),
+      c("T1", ["T2"], "2026-06-09T00:00:00Z"),
+      c("T2", ["T3"], "2026-06-07T00:00:00Z"),
+      c("T3", ["T4"], "2026-06-05T00:00:00Z"),
+      c("T4", ["gone"], "2026-06-03T00:00:00Z"),
+      c("A0", ["goneA"], "2026-06-08T00:00:00Z"),
+      c("B0", ["goneB"], "2026-06-06T00:00:00Z"),
+    ];
+    const { nodes, laneCount } = assignLanes(orderCommits(commits));
+    const byOid = new Map(nodes.map((n) => [n.oid, n]));
+    for (const t of ["T0", "T1", "T2", "T3", "T4"]) expect(byOid.get(t)!.lane).toBe(0);
+    expect(byOid.get("A0")!.lane).toBe(1);
+    expect(byOid.get("B0")!.lane).toBe(1); // reuse (compaction)
+    expect(byOid.get("B0")!.color).not.toBe(byOid.get("A0")!.color); // distinct color
+    expect(laneCount).toBe(2);
+  });
 });
