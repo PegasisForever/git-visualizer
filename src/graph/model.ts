@@ -16,6 +16,15 @@ export function ticketKeysFromBranches(branches: Branch[], pattern?: RegExp): st
   return [...keys];
 }
 
+export function ticketKeysFromPullRequests(pullRequests: PullRequest[], pattern?: RegExp): string[] {
+  const keys = new Set<string>();
+  for (const p of pullRequests) {
+    const key = parseTicketKey(p.headRefName, pattern);
+    if (key) keys.add(key);
+  }
+  return [...keys];
+}
+
 export function buildTipIndex(
   branches: Branch[],
   pullRequests: PullRequest[],
@@ -32,6 +41,20 @@ export function buildTipIndex(
       ticketKey,
       ticket: ticketKey ? ticketByKey.get(ticketKey) ?? null : null,
       pr: prByHead.get(b.name) ?? null,
+    });
+  }
+
+  // Merged PRs: the head branch is usually deleted after merge, so there is no branch tip to
+  // tag. Tag the merge commit (which lives in the base branch's history, within the window)
+  // with the merged PR and its ticket. An active branch tip at the same oid takes precedence.
+  for (const p of pullRequests) {
+    if (p.state !== "MERGED" || !p.mergeCommitOid) continue;
+    if (index.has(p.mergeCommitOid)) continue;
+    const ticketKey = parseTicketKey(p.headRefName, pattern);
+    index.set(p.mergeCommitOid, {
+      ticketKey,
+      ticket: ticketKey ? ticketByKey.get(ticketKey) ?? null : null,
+      pr: p,
     });
   }
   return index;

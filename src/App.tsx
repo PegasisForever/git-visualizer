@@ -12,7 +12,7 @@ import {
   type Settings,
 } from "./api";
 import { computeLayout } from "./graph/layout";
-import { buildTipIndex, ticketKeysFromBranches } from "./graph/model";
+import { buildTipIndex, ticketKeysFromBranches, ticketKeysFromPullRequests } from "./graph/model";
 import { CommitList } from "./components/CommitList";
 import { Toolbar } from "./components/Toolbar";
 import { SettingsScreen } from "./components/Settings";
@@ -40,7 +40,12 @@ export default function App() {
     setStatus({ kind: "loading" });
     try {
       const g = await fetchCommitGraph(s.repo, isoSince(s.sinceDays), s.githubToken);
-      const keys = ticketKeysFromBranches(g.branches);
+      const keys = [
+        ...new Set([
+          ...ticketKeysFromBranches(g.branches),
+          ...ticketKeysFromPullRequests(g.pullRequests),
+        ]),
+      ];
       let t: LinearTicket[] = [];
       try {
         t = await fetchLinearTickets(keys, s.linearToken);

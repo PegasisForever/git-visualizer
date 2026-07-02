@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildTipIndex, ticketKeysFromBranches } from "./model";
+import { buildTipIndex, ticketKeysFromBranches, ticketKeysFromPullRequests } from "./model";
 import type { Branch, PullRequest, LinearTicket } from "../api";
 
 const branches: Branch[] = [
@@ -30,5 +30,58 @@ describe("tip index", () => {
     expect(idx.get("c-609")).toEqual({ ticketKey: "WE-609", ticket: null, pr: null });
     // develop has no ticket key
     expect(idx.get("c-dev")).toEqual({ ticketKey: null, ticket: null, pr: null });
+  });
+
+  it("lists unique ticket keys from PR head ref names", () => {
+    const prsForKeys: PullRequest[] = [
+      { number: 1, url: "u1", state: "MERGED", headRefName: "feature/we-573-excel-import", mergeCommitOid: "m1" },
+      { number: 2, url: "u2", state: "OPEN", headRefName: "develop", mergeCommitOid: null },
+    ];
+    expect(ticketKeysFromPullRequests(prsForKeys)).toEqual(["WE-573"]);
+  });
+
+  it("tags a merged PR's merge commit with its ticket and PR", () => {
+    const mergedPr: PullRequest = {
+      number: 1240,
+      url: "u",
+      state: "MERGED",
+      headRefName: "feature/we-573-x",
+      mergeCommitOid: "m1",
+    };
+    const mergedTicket: LinearTicket = { identifier: "WE-573", title: "Excel import", url: "l", state: "Done" };
+    const idx = buildTipIndex([], [mergedPr], [mergedTicket]);
+    expect(idx.get("m1")).toEqual({
+      ticketKey: "WE-573",
+      ticket: mergedTicket,
+      pr: mergedPr,
+    });
+  });
+
+  it("does not tag an OPEN PR's mergeCommitOid via the merged-PR pass", () => {
+    const openPr: PullRequest = {
+      number: 1241,
+      url: "u",
+      state: "OPEN",
+      headRefName: "feature/we-574-x",
+      mergeCommitOid: "m2",
+    };
+    const idx = buildTipIndex([], [openPr], []);
+    expect(idx.has("m2")).toBe(false);
+  });
+
+  it("preserves branch-tip precedence when a merged PR shares the same oid", () => {
+    const sharedOid = "c-598";
+    const branchesAtSharedOid: Branch[] = [{ name: "develop", tipOid: sharedOid }];
+    const mergedPrAtSharedOid: PullRequest = {
+      number: 1242,
+      url: "u",
+      state: "MERGED",
+      headRefName: "feature/we-575-x",
+      mergeCommitOid: sharedOid,
+    };
+    const idx = buildTipIndex(branchesAtSharedOid, [mergedPrAtSharedOid], []);
+    // The branch-tip entry (from "develop", no ticket key, no PR match) must win —
+    // it must not be overwritten by the merged-PR pass.
+    expect(idx.get(sharedOid)).toEqual({ ticketKey: null, ticket: null, pr: null });
   });
 });
