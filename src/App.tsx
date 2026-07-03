@@ -14,6 +14,7 @@ import {
 import { computeLayout } from "./graph/layout";
 import { buildTipIndex, ticketKeysFromBranches, ticketKeysFromPullRequests } from "./graph/model";
 import { computeCommitTickets } from "./graph/membership";
+import { backfillAvatars } from "./graph/avatars";
 import { CommitList } from "./components/CommitList";
 import { Toolbar } from "./components/Toolbar";
 import { SettingsScreen } from "./components/Settings";
@@ -40,7 +41,7 @@ export default function App() {
   const load = useCallback(async (s: Settings) => {
     setStatus({ kind: "loading" });
     try {
-      const g = await fetchCommitGraph(s.repo, isoSince(s.sinceDays), s.githubToken);
+      const g = backfillAvatars(await fetchCommitGraph(s.repo, isoSince(s.sinceDays), s.githubToken));
       const keys = [
         ...new Set([
           ...ticketKeysFromBranches(g.branches),
