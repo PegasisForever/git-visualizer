@@ -28,6 +28,12 @@ export function CommitCell({ commit, repoUrl }: { commit: Commit; repoUrl?: stri
           · {formatTs(commit.committedDate)} · {commit.author.name}
         </div>
       </div>
+      {(commit.additions !== undefined || commit.deletions !== undefined) && (
+        <div className="diffstat">
+          <span className="add">+{commit.additions ?? 0}</span>
+          <span className="del">−{commit.deletions ?? 0}</span>
+        </div>
+      )}
     </div>
   );
 }

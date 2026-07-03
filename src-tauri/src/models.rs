@@ -16,6 +16,8 @@ pub struct Commit {
     pub committed_date: String,
     pub author: CommitAuthor,
     pub parents: Vec<String>,
+    pub additions: u32,
+    pub deletions: u32,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

@@ -4,6 +4,8 @@ export interface GraphCommit {
   committedDate: string;
   messageHeadline: string;
   author: { name: string; login: string | null; avatarUrl: string | null };
+  additions?: number;
+  deletions?: number;
 }
 
 export interface CommitNode {

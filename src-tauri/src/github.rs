@@ -16,6 +16,8 @@ query($owner:String!, $name:String!, $since:GitTimestamp!) {
                 oid
                 messageHeadline
                 committedDate
+                additions
+                deletions
                 author { name user { login avatarUrl } }
                 parents(first:10) { nodes { oid } }
               }
@@ -63,6 +65,8 @@ struct RawCommit {
     #[serde(rename = "committedDate")] committed_date: String,
     author: RawAuthor,
     parents: RawParents,
+    additions: u32,
+    deletions: u32,
 }
 #[derive(Deserialize)]
 struct RawAuthor { name: Option<String>, user: Option<RawUser> }
@@ -120,6 +124,8 @@ pub fn parse_graph_response(body: &str) -> Result<CommitGraph, String> {
                     avatar_url: rc.author.user.as_ref().and_then(|u| u.avatar_url.clone()),
                 },
                 parents: rc.parents.nodes.iter().map(|p| p.oid.clone()).collect(),
+                additions: rc.additions,
+                deletions: rc.deletions,
             });
         }
     }
@@ -178,6 +184,9 @@ mod tests {
         assert_eq!(graph.pull_requests.len(), 1);
         assert_eq!(graph.pull_requests[0].number, 1240);
         assert_eq!(graph.default_branch, "develop");
+        let c609 = graph.commits.iter().find(|c| c.oid == "c-609").unwrap();
+        assert_eq!(c609.additions, 5);
+        assert_eq!(c609.deletions, 1);
     }
 
     #[test]

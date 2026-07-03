@@ -48,11 +48,14 @@ describe("CommitCell", () => {
       oid: "abcdef1234", parents: [], committedDate: "2026-06-30T16:42:00Z",
       messageHeadline: "Rename risk profiles",
       author: { name: "Priya", login: "priya", avatarUrl: null },
+      additions: 42, deletions: 10,
     };
     render(<CommitCell commit={commit} />);
     expect(screen.getByText("Rename risk profiles")).toBeInTheDocument();
     expect(screen.getByText(/Priya/)).toBeInTheDocument();
     expect(screen.getByText(/abcdef1/)).toBeInTheDocument(); // short oid
     expect(screen.getByText(/2026-06-30/)).toBeInTheDocument();
+    expect(screen.getByText("+42")).toBeInTheDocument();
+    expect(screen.getByText(/10/)).toBeInTheDocument(); // deletions
   });
 });

@@ -12,7 +12,7 @@
                 "nodes": [
                   { "oid": "c-develop", "messageHeadline": "Merge PR #1240", "committedDate": "2026-06-30T16:42:00Z",
                     "author": { "name": "Priya", "user": { "login": "priya", "avatarUrl": "https://x/p.png" } },
-                    "parents": { "nodes": [ { "oid": "c-base" } ] } }
+                    "parents": { "nodes": [ { "oid": "c-base" } ] }, "additions": 42, "deletions": 10 }
                 ]
               }
             }
@@ -24,10 +24,10 @@
                 "nodes": [
                   { "oid": "c-609", "messageHeadline": "Add skills", "committedDate": "2026-06-27T10:19:00Z",
                     "author": { "name": "Pegasis", "user": { "login": "PegasisForever", "avatarUrl": "https://x/pg.png" } },
-                    "parents": { "nodes": [ { "oid": "c-develop" } ] } },
+                    "parents": { "nodes": [ { "oid": "c-develop" } ] }, "additions": 5, "deletions": 1 },
                   { "oid": "c-develop", "messageHeadline": "Merge PR #1240", "committedDate": "2026-06-30T16:42:00Z",
                     "author": { "name": "Priya", "user": { "login": "priya", "avatarUrl": "https://x/p.png" } },
-                    "parents": { "nodes": [ { "oid": "c-base" } ] } }
+                    "parents": { "nodes": [ { "oid": "c-base" } ] }, "additions": 42, "deletions": 10 }
                 ]
               }
             }
