@@ -16,7 +16,6 @@ export function CommitCell({ commit, repoUrl }: { commit: Commit; repoUrl?: stri
       <div className="rowtext">
         <div className="msg">{commit.messageHeadline}</div>
         <div className="meta">
-          {commit.author.name} · {formatTs(commit.committedDate)} ·{" "}
           <code
             className="oid-link"
             onClick={(e) => {
@@ -25,7 +24,8 @@ export function CommitCell({ commit, repoUrl }: { commit: Commit; repoUrl?: stri
             }}
           >
             {shortOid}
-          </code>
+          </code>{" "}
+          · {formatTs(commit.committedDate)} · {commit.author.name}
         </div>
       </div>
     </div>

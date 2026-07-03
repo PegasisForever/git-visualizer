@@ -147,11 +147,13 @@ export default function App() {
         onRefresh={() => settings && load(settings)}
         onOpenSettings={() => setStatus({ kind: "settings" })}
       />
-      {view && view.layout.nodes.length > 0 ? (
-        <CommitList layout={view.layout} tips={view.tips} commitTicket={commitTicket} repoUrl={repoUrl} />
-      ) : (
-        <div className="app-msg">No commits in this window.</div>
-      )}
+      <div className="content">
+        {view && view.layout.nodes.length > 0 ? (
+          <CommitList layout={view.layout} tips={view.tips} commitTicket={commitTicket} repoUrl={repoUrl} />
+        ) : (
+          <div className="app-msg">No commits in this window.</div>
+        )}
+      </div>
     </div>
   );
 }
