@@ -69,10 +69,15 @@
 }
 
 /* ---- app shell ---- */
+html, body, #root { height: 100%; }
+body { margin: 0; overflow: hidden; }
+#root { display: flex; flex-direction: column; }
+
 .app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
   background: var(--bg-window);
   color: var(--fg);
 }
@@ -126,16 +131,22 @@
   font-weight: 600;
 }
 .toolbar select {
+  appearance: none;
+  -webkit-appearance: none;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   color: var(--fg);
-  padding: 5px 8px;
+  padding: 5px 28px 5px 11px;
+  border: none;
   border-radius: var(--radius-s);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-view);
+  background-color: var(--hover);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%23888888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
   cursor: pointer;
 }
+.toolbar select:hover { background-color: var(--active); }
 .chips { display: flex; gap: 4px; }
 .chip-ava {
   padding: 0;
@@ -279,13 +290,20 @@
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 460px;
-  margin: 40px auto;
-  padding: 0 24px;
+  gap: 18px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 52px 24px;
+  box-sizing: border-box;
   text-align: left;
 }
-.settings h2 { font-size: 20px; font-weight: 800; margin: 0 0 2px; }
+.settings h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0 0 2px;
+}
 .settings label {
   display: flex;
   flex-direction: column;
@@ -298,26 +316,30 @@
   font: inherit;
   font-size: 14px;
   color: var(--fg);
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-m);
   background: var(--bg-view);
+  transition: border-color 0.1s ease, box-shadow 0.1s ease;
 }
+.settings input::placeholder { color: var(--fg-dim); }
 .settings input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
+  outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(53, 132, 228, 0.25);
 }
 .settings button {
-  align-self: flex-start;
+  align-self: stretch;
   font: inherit;
+  font-size: 15px;
   font-weight: 700;
-  padding: 9px 20px;
+  padding: 11px 20px;
   border: none;
   border-radius: var(--radius-m);
   background: var(--accent);
   color: var(--accent-fg);
   cursor: pointer;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 .settings button:hover { filter: brightness(1.06); }
+.settings button:active { filter: brightness(0.95); }
