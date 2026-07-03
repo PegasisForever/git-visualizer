@@ -19,15 +19,48 @@ export function assignLanes(
   }
   let maxLanes = lanes.length;
 
-  const allocate = (oid: string): number => {
-    let idx = lanes.findIndex((s) => s.oid === null);
+  // Number of active rails strictly between two lanes — a rail connecting them would cross each.
+  const activeBetween = (a: number, b: number): number => {
+    const lo = Math.min(a, b);
+    const hi = Math.max(a, b);
+    let n = 0;
+    for (let L = lo + 1; L < hi; L++) if (lanes[L] && lanes[L].oid !== null) n++;
+    return n;
+  };
+
+  // Allocate a lane for `oid`. When `anchor` is given (a merge parent connects from the merge
+  // commit's lane), choose the lane that minimizes crossings FIRST, then width (reuse an existing
+  // free lane before opening a new one), then closeness to the anchor, then leftmost. Without an
+  // anchor (a fresh branch tip), fall back to the leftmost free lane.
+  const allocate = (oid: string, anchor?: number): number => {
     const color = LANE_PALETTE[nextColor++ % LANE_PALETTE.length];
-    if (idx === -1) {
-      lanes.push({ oid, color });
-      idx = lanes.length - 1;
+    const free: number[] = [];
+    lanes.forEach((s, i) => { if (s.oid === null) free.push(i); });
+
+    let idx: number;
+    if (anchor === undefined) {
+      idx = free.length ? free[0] : lanes.length;
     } else {
-      lanes[idx] = { oid, color };
+      const candidates = [...free, lanes.length]; // last candidate = a brand-new lane
+      const score = (c: number): number[] => [
+        activeBetween(anchor, c),
+        c === lanes.length ? 1 : 0,
+        Math.abs(c - anchor),
+        c,
+      ];
+      idx = candidates.reduce((best, c) => {
+        const sc = score(c);
+        const sb = score(best);
+        for (let k = 0; k < sc.length; k++) {
+          if (sc[k] < sb[k]) return c;
+          if (sc[k] > sb[k]) return best;
+        }
+        return best;
+      }, candidates[0]);
     }
+
+    if (idx === lanes.length) lanes.push({ oid, color });
+    else lanes[idx] = { oid, color };
     return idx;
   };
 
@@ -67,7 +100,7 @@ export function assignLanes(
       for (let i = 1; i < knownParents.length; i++) {
         const p = knownParents[i];
         if (lanes.some((s) => s.oid === p)) continue; // already reserved elsewhere
-        allocate(p);
+        allocate(p, lane); // anchor on the merge commit's lane to keep the merge line short
       }
     }
 
