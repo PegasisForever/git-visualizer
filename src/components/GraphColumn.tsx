@@ -26,16 +26,7 @@ export function GraphColumn({ layout }: { layout: Layout }) {
   const height = layout.nodes.length * ROW_HEIGHT;
   return (
     <svg className="graph-col" width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-      {layout.edges.map((e, i) => (
-        <path
-          key={i}
-          d={edgePath(e)}
-          fill="none"
-          stroke={e.color}
-          strokeWidth={2.5}
-          opacity={e.toRow === null ? 0.35 : 1}
-        />
-      ))}
+      {/* Dots first, then lines — so the railroad lines paint on top of the dots. */}
       {layout.nodes.map((n) => (
         <circle
           key={n.oid}
@@ -45,6 +36,16 @@ export function GraphColumn({ layout }: { layout: Layout }) {
           fill={n.isMerge ? "#ffffff" : n.color}
           stroke={n.color}
           strokeWidth={n.isMerge ? 2.5 : 1.5}
+        />
+      ))}
+      {layout.edges.map((e, i) => (
+        <path
+          key={i}
+          d={edgePath(e)}
+          fill="none"
+          stroke={e.color}
+          strokeWidth={2.5}
+          opacity={e.toRow === null ? 0.35 : 1}
         />
       ))}
     </svg>

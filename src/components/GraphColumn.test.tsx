@@ -36,4 +36,21 @@ describe("GraphColumn", () => {
     const beziers = [...container.querySelectorAll("path")].filter((el) => (el.getAttribute("d") ?? "").includes("C"));
     expect(beziers.length).toBeGreaterThanOrEqual(1);
   });
+
+  it("paints lines on top of dots (all circles before all paths in document order)", () => {
+    const layout = computeLayout([
+      c("d0", ["d1", "fa"], "2026-06-10T00:00:00Z"),
+      c("fa", ["d1"], "2026-06-09T00:00:00Z"),
+      c("d1", ["base"], "2026-06-08T00:00:00Z"),
+    ]);
+    const { container } = render(<GraphColumn layout={layout} />);
+    const svg = container.querySelector("svg")!;
+    const kinds = [...svg.children].map((el) => el.tagName.toLowerCase());
+    const lastCircle = kinds.lastIndexOf("circle");
+    const firstPath = kinds.indexOf("path");
+    expect(lastCircle).toBeGreaterThanOrEqual(0);
+    expect(firstPath).toBeGreaterThanOrEqual(0);
+    // SVG paints in document order, so paths (lines) after circles (dots) => lines on top.
+    expect(lastCircle).toBeLessThan(firstPath);
+  });
 });
